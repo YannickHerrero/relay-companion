@@ -6,20 +6,22 @@ final class RelayController: ObservableObject {
     @Published private(set) var snapshot = CompanionSnapshot.unavailable
     @Published private(set) var repositoryPath: String
 
-    private let commandRunner: CommandRunner
-    private let codexUsageService: CodexUsageService
+    private let commandRunner: any CommandExecuting
+    private let codexUsageService: any CodexUsageFetching
     private var server: LocalControlServer?
     private var refreshTask: Task<Void, Never>?
     private var started = false
     private var operationInProgress = false
 
     init(
-        commandRunner: CommandRunner = CommandRunner(),
-        codexUsageService: CodexUsageService = CodexUsageService()
+        commandRunner: any CommandExecuting = CommandRunner(),
+        codexUsageService: any CodexUsageFetching = CodexUsageService(),
+        repositoryPath: String? = nil
     ) {
         self.commandRunner = commandRunner
         self.codexUsageService = codexUsageService
-        repositoryPath = UserDefaults.standard.string(forKey: "relayRepositoryPath")
+        self.repositoryPath = repositoryPath
+            ?? UserDefaults.standard.string(forKey: "relayRepositoryPath")
             ?? FileManager.default.homeDirectoryForCurrentUser.appending(path: "dev/relay").path
     }
 
@@ -153,7 +155,7 @@ private enum RelayControllerError: LocalizedError {
     }
 }
 
-private struct RelayStatusResponse: Decodable {
+struct RelayStatusResponse: Decodable {
     let state: String
     let updatedAt: Date
     let buildAvailable: Bool

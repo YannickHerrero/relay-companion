@@ -1,6 +1,10 @@
 import Foundation
 
-actor CodexUsageService {
+protocol CodexUsageFetching: Sendable {
+    func fetch(repositoryPath: String) async -> CodexUsageSnapshot
+}
+
+actor CodexUsageService: CodexUsageFetching {
     func fetch(repositoryPath: String) async -> CodexUsageSnapshot {
         do {
             let command = try Self.resolveCommand(repositoryPath: repositoryPath)

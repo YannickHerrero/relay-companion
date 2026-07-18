@@ -20,7 +20,17 @@ enum CommandRunnerError: LocalizedError {
     }
 }
 
-actor CommandRunner {
+protocol CommandExecuting: Sendable {
+    func run(
+        executable: URL,
+        arguments: [String],
+        environment: [String: String],
+        timeout: TimeInterval,
+        logURL: URL
+    ) async throws -> CommandResult
+}
+
+actor CommandRunner: CommandExecuting {
     func run(
         executable: URL,
         arguments: [String],

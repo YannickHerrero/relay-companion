@@ -29,8 +29,8 @@ struct RelayWidgetView: View {
 
             if let message = snapshot.operationMessage {
                 HStack(spacing: 7) {
-                    ProgressView()
-                        .controlSize(.mini)
+                    Image(systemName: "hourglass")
+                        .foregroundStyle(.orange)
                     Text(message)
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -112,6 +112,24 @@ private struct ServiceDot: View {
     }
 }
 
+struct UsageBar: View {
+    let usedPercent: Int
+
+    var body: some View {
+        GeometryReader { geometry in
+            ZStack(alignment: .leading) {
+                Capsule().fill(.secondary.opacity(0.18))
+                Capsule()
+                    .fill(usedPercent >= 90 ? Color.red : Color.blue)
+                    .frame(width: geometry.size.width * Double(min(100, max(0, usedPercent))) / 100)
+            }
+        }
+        .frame(height: 5)
+        .accessibilityLabel("Usage")
+        .accessibilityValue("\(usedPercent) percent")
+    }
+}
+
 private struct UsageRows: View {
     let usage: CodexUsageSnapshot
 
@@ -128,8 +146,7 @@ private struct UsageRows: View {
                             .font(.caption)
                             .frame(width: 88, alignment: .leading)
                             .lineLimit(1)
-                        ProgressView(value: Double(window.usedPercent), total: 100)
-                            .tint(window.usedPercent >= 90 ? .red : .blue)
+                        UsageBar(usedPercent: window.usedPercent)
                         Text("\(window.usedPercent)%")
                             .font(.caption.monospacedDigit().weight(.semibold))
                             .frame(width: 34, alignment: .trailing)

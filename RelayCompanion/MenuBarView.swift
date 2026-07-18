@@ -20,8 +20,9 @@ struct MenuBarView: View {
             }
 
             if let message = controller.snapshot.operationMessage {
-                ProgressView(message)
-                    .controlSize(.small)
+                Label(message, systemImage: "hourglass")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             } else if let error = controller.snapshot.error {
                 Text(error)
                     .font(.caption)
@@ -46,10 +47,8 @@ struct MenuBarView: View {
                 Button {
                     controller.perform(.refresh)
                 } label: {
-                    Image(systemName: "arrow.clockwise")
+                    Label("Refresh", systemImage: "arrow.clockwise")
                 }
-                .buttonStyle(.borderless)
-                .help("Refresh")
             }
 
             Divider()
@@ -97,7 +96,7 @@ private struct CodexUsageView: View {
                                 .monospacedDigit()
                         }
                         .font(.caption)
-                        ProgressView(value: Double(window.usedPercent), total: 100)
+                        UsageBar(usedPercent: window.usedPercent)
                         if let resetsAt = window.resetsAt {
                             Text("Resets \(resetsAt, style: .relative)")
                                 .font(.caption2)
