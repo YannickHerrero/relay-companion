@@ -1,6 +1,6 @@
 .DS_Store
 .build/
-DerivedData/
+DerivedData*/
 RelayCompanion.xcodeproj/
 xcuserdata/
 *.xcuserstate
