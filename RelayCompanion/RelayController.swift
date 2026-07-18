@@ -7,13 +7,18 @@ final class RelayController: ObservableObject {
     @Published private(set) var repositoryPath: String
 
     private let commandRunner: CommandRunner
+    private let codexUsageService: CodexUsageService
     private var server: LocalControlServer?
     private var refreshTask: Task<Void, Never>?
     private var started = false
     private var operationInProgress = false
 
-    init(commandRunner: CommandRunner = CommandRunner()) {
+    init(
+        commandRunner: CommandRunner = CommandRunner(),
+        codexUsageService: CodexUsageService = CodexUsageService()
+    ) {
         self.commandRunner = commandRunner
+        self.codexUsageService = codexUsageService
         repositoryPath = UserDefaults.standard.string(forKey: "relayRepositoryPath")
             ?? FileManager.default.homeDirectoryForCurrentUser.appending(path: "dev/relay").path
     }
@@ -57,7 +62,7 @@ final class RelayController: ObservableObject {
             return false
         }
         if action == .refresh {
-            Task { await refresh() }
+            Task { await refresh(forceCodex: true) }
             return true
         }
 
@@ -89,15 +94,24 @@ final class RelayController: ObservableObject {
         return true
     }
 
-    func refresh() async {
+    func refresh(forceCodex: Bool = false) async {
         guard !operationInProgress else { return }
         do {
             let result = try await runMakeTarget("status-json", timeout: 30)
+            guard !operationInProgress else { return }
             let decoder = JSONDecoder()
             decoder.dateDecodingStrategy = .iso8601
             let status = try decoder.decode(RelayStatusResponse.self, from: Data(result.output.utf8))
             snapshot = status.snapshot(preserving: snapshot.codex)
+
+            let usageIsStale = Date.now.timeIntervalSince(snapshot.codex.fetchedAt) >= 300
+            if forceCodex || usageIsStale {
+                let usage = await codexUsageService.fetch(repositoryPath: repositoryPath)
+                guard !operationInProgress else { return }
+                snapshot = snapshot.with(codex: usage)
+            }
         } catch {
+            guard !operationInProgress else { return }
             snapshot = snapshot.with(
                 operationMessage: nil,
                 error: "Unable to read Relay status: \(error.localizedDescription)"
@@ -210,7 +224,8 @@ private extension CompanionSnapshot {
     func with(
         state: RelayRuntimeState? = nil,
         operationMessage: String? = nil,
-        error: String? = nil
+        error: String? = nil,
+        codex: CodexUsageSnapshot? = nil
     ) -> CompanionSnapshot {
         CompanionSnapshot(
             relayState: state ?? relayState,
@@ -220,10 +235,10 @@ private extension CompanionSnapshot {
             webOnline: webOnline,
             workerOnline: workerOnline,
             serveState: serveState,
-            codexAuthenticated: codexAuthenticated,
+            codexAuthenticated: codexAuthenticated ?? codex.map { $0.error == nil },
             operationMessage: operationMessage,
             error: error,
-            codex: codex
+            codex: codex ?? self.codex
         )
     }
 }

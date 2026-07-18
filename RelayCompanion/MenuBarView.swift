@@ -29,6 +29,9 @@ struct MenuBarView: View {
                     .lineLimit(4)
             }
 
+            Divider()
+            CodexUsageView(usage: controller.snapshot.codex)
+
             HStack {
                 if controller.snapshot.relayState == .stopped || controller.snapshot.relayState == .buildFailed {
                     Button("Start") { controller.perform(.start) }
@@ -62,6 +65,48 @@ struct MenuBarView: View {
         }
         .padding()
         .frame(width: 360)
+    }
+}
+
+private struct CodexUsageView: View {
+    let usage: CodexUsageSnapshot
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Label("Codex", systemImage: "gauge.with.dots.needle.67percent")
+                    .font(.subheadline.weight(.semibold))
+                Spacer()
+                if let planType = usage.planType {
+                    Text(planType.capitalized)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            if usage.windows.isEmpty {
+                Text(usage.error ?? "No usage windows reported")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            } else {
+                ForEach(usage.windows) { window in
+                    VStack(alignment: .leading, spacing: 3) {
+                        HStack {
+                            Text(window.label)
+                            Spacer()
+                            Text("\(window.usedPercent)%")
+                                .monospacedDigit()
+                        }
+                        .font(.caption)
+                        ProgressView(value: Double(window.usedPercent), total: 100)
+                        if let resetsAt = window.resetsAt {
+                            Text("Resets \(resetsAt, style: .relative)")
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 
