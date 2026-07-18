@@ -22,6 +22,7 @@ targets:
     platform: macOS
     sources:
       - path: RelayCompanion
+      - path: Shared
     info:
       path: RelayCompanion/Info.plist
       properties:
@@ -42,6 +43,7 @@ targets:
     platform: macOS
     sources:
       - path: RelayControlWidget
+      - path: Shared
     info:
       path: RelayControlWidget/Info.plist
       properties:
