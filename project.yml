@@ -1,0 +1,70 @@
+name: RelayCompanion
+options:
+  bundleIdPrefix: com.yannickherrero
+  deploymentTarget:
+    macOS: "14.0"
+  xcodeVersion: "26.0"
+settings:
+  base:
+    DEVELOPMENT_TEAM: KY6RHJR4LZ
+    SWIFT_VERSION: "6.0"
+    MACOSX_DEPLOYMENT_TARGET: "14.0"
+    CURRENT_PROJECT_VERSION: 1
+    MARKETING_VERSION: 1.0
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    CLANG_WARN_DOCUMENTATION_COMMENTS: YES
+    SWIFT_STRICT_CONCURRENCY: complete
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: Apple Development
+targets:
+  RelayCompanion:
+    type: application
+    platform: macOS
+    sources:
+      - path: RelayCompanion
+    info:
+      path: RelayCompanion/Info.plist
+      properties:
+        CFBundleDisplayName: Relay Companion
+        LSUIElement: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.yannickherrero.relaycompanion
+        PRODUCT_NAME: Relay Companion
+    dependencies:
+      - target: RelayControlWidget
+        embed: true
+    scheme:
+      testTargets:
+        - RelayCompanionTests
+  RelayControlWidget:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: RelayControlWidget
+    info:
+      path: RelayControlWidget/Info.plist
+      properties:
+        CFBundleDisplayName: Relay Control
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.yannickherrero.relaycompanion.widget
+        PRODUCT_NAME: Relay Control
+        CODE_SIGN_ENTITLEMENTS: RelayControlWidget/RelayControlWidget.entitlements
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+  RelayCompanionTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: RelayCompanionTests
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.yannickherrero.relaycompanion.tests
+        CODE_SIGNING_ALLOWED: NO
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Relay Companion.app/Contents/MacOS/Relay Companion"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+    dependencies:
+      - target: RelayCompanion
